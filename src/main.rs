@@ -8,7 +8,7 @@
 //!
 //! 点击生成：`- tap: [x, y]`
 //! 拖拽生成：`- swipe: [[x1, y1], [x2, y2]]`
-//! 坐标均为 0~1 的相对比例（相对采集到的窗口画面）。
+//! 坐标均为 0~1 的相对比例（相对窗口客户区画面，已自动去掉标题栏/边框）。
 
 mod capture;
 mod fonts;
@@ -349,7 +349,7 @@ impl GenApp {
                 ui.label(&self.status);
                 if let Some((w, h)) = self.frame_size {
                     ui.separator();
-                    ui.label(format!("画面 {}x{} px", w, h));
+                    ui.label(format!("客户区 {}x{} px", w, h));
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.label("左键点击=tap · 左键拖拽=swipe · 坐标 0~1 相对比例");

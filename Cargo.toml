@@ -7,7 +7,7 @@ edition = "2024"
 eframe = { version = "0.36.1", default-features = false, features = ["glow", "default_fonts"] }
 egui = { version = "0.36.1", default-features = false, features = ["default_fonts"] }
 windows-capture = "2.0.1"
-windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
 
 # 面向体积的 release 构建：去符号、尺寸优化、链接期优化、panic=abort
 [profile.release]
