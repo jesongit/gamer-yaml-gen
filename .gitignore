@@ -1,0 +1,8 @@
+# Build artifacts
+/target
+/dist
+
+# Runtime logs / selftest outputs
+gamer-yaml-gen.log
+window-yaml-gen.log
+selftest_frame.png

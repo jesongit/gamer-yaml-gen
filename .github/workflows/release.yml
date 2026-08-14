@@ -1,0 +1,56 @@
+name: build-release
+
+# 每次 push 到 main 自动构建 + UPX 压缩 + 更新 Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install UPX
+        uses: crazy-max/ghaction-upx@v3
+        with:
+          version: latest
+
+      - name: Build release
+        run: cargo build --release --locked
+
+      - name: Compress with UPX
+        run: upx --best --lzma target/release/gamer-yaml-gen.exe
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamer-yaml-gen-exe
+          path: target/release/gamer-yaml-gen.exe
+          if-no-files-found: error
+
+      - name: Create / update rolling release
+        uses: ncipollo/release-action@v1
+        with:
+          tag: continuous
+          name: gamer-yaml-gen (continuous)
+          body: |
+            Latest automatic build from commit `${{ github.sha }}`.
+
+            仅包含 UPX 压缩后的 exe（无控制台窗口、无依赖、无需安装）。
+          artifacts: target/release/gamer-yaml-gen.exe
+          allowUpdates: true
+          removeArtifacts: true
+          replacesArtifacts: true
+          token: ${{ secrets.GITHUB_TOKEN }}
