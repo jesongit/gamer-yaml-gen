@@ -23,15 +23,29 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Install UPX
-        uses: crazy-max/ghaction-upx@v3
-        with:
-          version: latest
+        shell: pwsh
+        run: |
+          # 手动下载 UPX（v5.2.0，与本机验证过的版本一致）并写入 GITHUB_PATH。
+          # 不依赖第三方 action：其 PATH 接线在 Windows runner 上不可靠（upx 会找不到）。
+          $url = "https://github.com/upx/upx/releases/download/v5.2.0/upx-5.2.0-win64.zip"
+          Invoke-WebRequest -Uri $url -OutFile "$env:RUNNER_TEMP\upx.zip"
+          Expand-Archive "$env:RUNNER_TEMP\upx.zip" -DestinationPath "$env:RUNNER_TEMP\upx" -Force
+          $upxDir = (Get-ChildItem "$env:RUNNER_TEMP\upx" -Recurse -Filter upx.exe | Select-Object -First 1).DirectoryName
+          Add-Content -Path $env:GITHUB_PATH -Value $upxDir
+          Write-Host "UPX installed: $upxDir\upx.exe"
 
       - name: Build release
         run: cargo build --release --locked
 
       - name: Compress with UPX
-        run: upx --best --lzma target/release/gamer-yaml-gen.exe
+        shell: pwsh
+        run: |
+          upx --best --lzma target/release/gamer-yaml-gen.exe
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::warning::UPX LZMA failed, retrying with NRV (--best)"
+            upx --best target/release/gamer-yaml-gen.exe
+          }
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
